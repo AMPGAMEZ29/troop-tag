@@ -47,7 +47,8 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 const auth = firebase.auth();
-</script>
+</script> 
+<script> 
 const T=THREE,$=id=>document.getElementById(id),cl=(v,a,b)=>v<a?a:v>b?b:v,r2=v=>Math.round(v*100)/100;
 const D=()=>({coins:0,col:0,hat:0,own:{},oc:[0],oh:[0],name:'Ape'+(100+Math.random()*900|0),sens:1,gfx:1,sh:0,vol:.7,st:{roam:0,rec:0,hunt:0,splash:0}});
 let S;try{S=Object.assign(D(),JSON.parse(localStorage.getItem('troop')||'{}'))}catch(e){S=D()}
