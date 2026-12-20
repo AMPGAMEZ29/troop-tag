@@ -108,7 +108,62 @@ function armVis(on){for(let i=0;i<2;i++){hands[i].visible=armM[i].visible=on;if(
 // ---------- network
 const peersAll=()=>room?room.peers():[{isMe:true,sameTab:true,peer:'me',presence:mine}],myPeer=()=>meP?meP.peer:'me';
 function pres(p){for(const k in p){if(p[k]===null)delete mine[k];else mine[k]=p[k]}if(room)room.presence(p).catch(()=>{})}
-async function joinRoom(name){try{if(room&&room.leave)await room.leave()}catch(e){}room=null;roomName=name;try{const R=window.claude&&await claude.use('room');if(!R){roomName=name+' (offline)';return 0}room=await R.join(name);room.onPeers(()=>{});room.presence(mine).catch(()=>{});return 1}catch(e){room=null;roomName=name+' (offline)';return 0}}
+async function joinRoom(name){async function joinRoom(name){
+  try {
+    if(room && room.leave) await room.leave();
+    room=null;
+    roomName=name;
+
+    if(!auth.currentUser) await auth.signInAnonymously();
+
+    const uid=auth.currentUser.uid;
+    const playersRef=db.ref('rooms/'+name+'/players');
+    const myRef=playersRef.child(uid);
+
+    await myRef.onDisconnect().remove();
+    await myRef.set(mine);
+
+    let cache={};
+    const listeners=new Set();
+
+    const handler=snap=>{
+      cache=snap.val()||{};
+      listeners.forEach(fn=>fn());
+    };
+
+    const first=await playersRef.once('value');
+    cache=first.val()||{};
+    playersRef.on('value',handler);
+
+    const activeRoom={
+      peers:()=>Object.entries(cache).map(([peer,presence])=>({
+        isMe:peer===uid,
+        sameTab:peer===uid,
+        peer,
+        presence:presence||{}
+      })),
+      presence:patch=>myRef.update(patch),
+      onPeers:fn=>{
+        listeners.add(fn);
+        return ()=>listeners.delete(fn);
+      },
+      leave:async()=>{
+        playersRef.off('value',handler);
+        await myRef.onDisconnect().cancel();
+        await myRef.remove();
+        if(room===activeRoom) room=null;
+      }
+    };
+
+    room=activeRoom;
+    return 1;
+  } catch(e) {
+    console.error('Firebase connection failed:',e);
+    room=null;
+    roomName=name+' (offline)';
+    return 0;
+}
+catch(e){}room=null;roomName=name;try{const R=window.claude&&await claude.use('room');if(!R){roomName=name+' (offline)';return 0}room=await R.join(name);room.onPeers(()=>{});room.presence(mine).catch(()=>{});return 1}catch(e){room=null;roomName=name+' (offline)';return 0}}
 async function joinPublic(){for(let k=1;k<4;k++){await joinRoom('tg-pub-'+k);await new Promise(r=>setTimeout(r,1500));if(!room||others.length<9)break}}
 function netTick(){const ps=peersAll();others=ps.filter(p=>!p.isMe);meP=ps.find(p=>p.isMe&&p.sameTab)||ps.find(p=>p.isMe);let best=null;for(const p of ps){const g=p.presence.g;if(g&&(!best||g.id>best.g.id))best={g,p}}
 if(best&&!game&&!best.g.over&&best.g.id>lastEnded&&Date.now()-best.g.id<8000)startGame(best.g,best.p.peer);
