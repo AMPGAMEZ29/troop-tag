@@ -29,7 +29,25 @@ input[type=text]{font:inherit;padding:8px;border-radius:8px;border:1px solid #55
 <button id="jb">JUMP</button><button id="sb">SPRINT</button><button id="ub">USE</button><button id="lb">Lobby</button>
 <div id="js"><div id="jk"></div></div><div id="vt"></div><div id="ft"></div><div id="md"><div id="mc"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
 <script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBG__FDsCBDsd9Wa28oxNpLp_QqkqS3nwU",
+  authDomain: "troop-tag.firebaseapp.com",
+  databaseURL: "https://troop-tag-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "troop-tag",
+  storageBucket: "troop-tag.firebasestorage.app",
+  messagingSenderId: "204063452980",
+  appId: "1:204063452980:web:2b916056524c9d189e3f61"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const auth = firebase.auth();
+</script>
 const T=THREE,$=id=>document.getElementById(id),cl=(v,a,b)=>v<a?a:v>b?b:v,r2=v=>Math.round(v*100)/100;
 const D=()=>({coins:0,col:0,hat:0,own:{},oc:[0],oh:[0],name:'Ape'+(100+Math.random()*900|0),sens:1,gfx:1,sh:0,vol:.7,st:{roam:0,rec:0,hunt:0,splash:0}});
 let S;try{S=Object.assign(D(),JSON.parse(localStorage.getItem('troop')||'{}'))}catch(e){S=D()}
